@@ -16,6 +16,7 @@ amd64           host/db                         stable
 amd64           host/flashtor1                  stable
 amd64           host/flashtor2                  stable
 amd64           host/github-runner              stable
+amd64           host/grimmory                   stable
 amd64           host/guestfs                    stable
 amd64           host/juniper                    stable
 amd64           host/kubernetes                 stable
