@@ -1,0 +1,19 @@
+[Unit]
+Description=Grimmory self-hosted digital library
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=grimmory
+Group=grimmory
+WorkingDirectory=/var/lib/grimmory
+EnvironmentFile=/etc/grimmory/grimmory.env
+ExecStart=/usr/bin/grimmory
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
