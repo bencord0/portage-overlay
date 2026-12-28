@@ -25,7 +25,7 @@ fi
 
 LICENSE="AGPL-3"
 SLOT="0"
-IUSE="+ffmpeg +kepubify"
+IUSE="+ffmpeg kepubify"
 
 # Upstream's test suite is slow and needs a database.
 RESTRICT+=" test"
