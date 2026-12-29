@@ -11,15 +11,14 @@ HOMEPAGE="https://grimmory.org https://github.com/grimmory-tools/grimmory"
 if [[ ${PV} == 9999 ]]; then
 	inherit git-r3
 	EGIT_REPO_URI="https://github.com/grimmory-tools/grimmory.git"
-	# Dependencies are fetched in src_unpack, where portage allows network
-	# access for live ebuilds.
+	# Dependencies are fetched in src_unpack, where portage allows network access for live ebuilds.
 	PROPERTIES="live"
 else
 	SRC_URI="https://github.com/grimmory-tools/grimmory/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz"
 	KEYWORDS="~amd64 ~arm64"
-	# The npm and Gradle dependencies are fetched in src_unpack, which needs
-	# network access outside of a live ebuild. Upstream has no npm lockfile
-	# (it uses pnpm), so they can't be listed in SRC_URI.
+	# The npm and Gradle dependencies are fetched in src_unpack,
+	# which needs network access outside of a live ebuild.
+	# Upstream has no npm lockfile (it uses pnpm), so they can't be pinned in SRC_URI.
 	RESTRICT="network-sandbox"
 fi
 
@@ -27,22 +26,22 @@ LICENSE="AGPL-3"
 SLOT="0"
 IUSE="+ffmpeg kepubify"
 
-# Upstream's test suite is slow and needs a database.
+# Upstream's test suite needs a database.
 RESTRICT+=" test"
 
 # Java: the backend is compiled with --enable-preview, which marks the class
 # files as preview classfiles that only load on the exact JDK major they were
 # compiled for. The Gradle toolchain also asks for languageVersion 25.
 #
-# Gradle: the wrapper specifies 9.7.x; the Spring Boot, Hibernate ORM and
-# versions plugins target the Gradle 9 API, and Gradle majors remove
-# deprecated APIs.
+# Gradle: the wrapper specifies 9.9.x, but the build uses nothing newer than
+# 9.7. The Spring Boot, Hibernate ORM and versions plugins target the Gradle 9
+# API, and Gradle majors remove deprecated APIs.
 #
-# Node: the root package.json requires node >= 24.
+# Node: the root package.json requires node >= 26.
 BDEPEND="
 	>=dev-java/gradle-bin-9.7.0:*
 	<dev-java/gradle-bin-10:*
-	>=net-libs/nodejs-24[npm]
+	>=net-libs/nodejs-26[npm]
 "
 # The acct packages are also in DEPEND, because src_install sets ownership.
 ACCT_DEPEND="
@@ -113,16 +112,15 @@ src_unpack() {
 	fi
 	_grimmory_env
 
-	# Frontend dependencies. There is no npm lockfile upstream (pnpm is used
-	# there), so versions resolve from the package.json ranges. Like pnpm,
-	# don't fail on peer dependency conflicts (e.g. between vitest and
+	# Frontend dependencies. There is no npm lockfile upstream (pnpm is used),
+	# so versions resolve from the package.json ranges.
+	# Like pnpm, don't fail on peer dependency conflicts (e.g. between vitest and
 	# @vitest/coverage-v8, which are only used by tests).
 	pushd "${S}/frontend" >/dev/null || die
 	edo npm install --ignore-scripts --no-audit --no-fund --legacy-peer-deps
 	popd >/dev/null || die
 
-	# Backend dependencies, with their artifacts, so that the compile phase
-	# can run offline.
+	# Backend dependencies, with their artifacts, so that the compile phase can run offline.
 	_grimmory_gradle \
 		--init-script "${FILESDIR}"/resolve-dependencies.init.gradle.kts \
 		resolveAllDependencies
